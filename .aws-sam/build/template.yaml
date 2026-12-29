@@ -1,0 +1,71 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: 'sam-app
+
+  Sample SAM Template for sam-app
+
+  '
+Parameters:
+  EnvironmentType:
+    Type: String
+    Default: sandbox
+    Description: Stage for the deployment
+    AllowedValues:
+    - sandbox
+    - uat
+  TableName:
+    Type: String
+    Default: user
+  AuditTableName:
+    Type: String
+    Default: Audit
+  GSI1Name:
+    Type: String
+    Default: GSI1
+Globals:
+  Function:
+    Timeout: 10
+    Runtime: nodejs24.x
+    MemorySize: 768
+    Layers:
+    - Ref: ServerlessPOCDependencyLayer
+  Api:
+    Cors:
+      AllowMethods: '''DELETE,GET,HEAD,OPTIONS,PATCH,POST,PUT'''
+      AllowHeaders: '''Role,Authorization,Content-Type'''
+      AllowOrigin: '''*'''
+Resources:
+  ServerlessPOCDependencyLayer:
+    Type: AWS::Serverless::LayerVersion
+    Metadata:
+      BuildMethod: nodejs24.x
+      SamResourceId: ServerlessPOCDependencyLayer
+    Properties:
+      LayerName: serverless-poc-dependency-layer
+      ContentUri: ServerlessPOCDependencyLayer
+      CompatibleRuntimes:
+      - nodejs24.x
+      RetentionPolicy: Retain
+  HelloWorldFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: HelloWorldFunction
+      Handler: app.lambdaHandler
+      Runtime: nodejs24.x
+      Architectures:
+      - x86_64
+      Events:
+        HelloWorld:
+          Type: Api
+          Properties:
+            Path: /hello
+            Method: get
+    Metadata:
+      SamResourceId: HelloWorldFunction
+Outputs:
+  HelloWorldFunction:
+    Description: Hello World Lambda Function ARN
+    Value:
+      Fn::GetAtt:
+      - HelloWorldFunction
+      - Arn
